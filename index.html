@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="马克思主义基本原理章节题库练习、自动判分与错题复盘">
+  <title>马克思主义基本原理 | 章节题库</title>
+  <meta name="theme-color" content="#0b0d10">
+  <link rel="stylesheet" href="ledger.css?v=picker2">
+  <script>
+    try { if(localStorage.getItem('marxism-theme')==='light') document.documentElement.dataset.theme='light'; } catch {}
+  </script>
+</head>
+<body id="top">
+  <!-- Lucide icons, see lucide-LICENSE.txt -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="i-Sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-Moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></symbol>
+    <symbol id="i-AudioLines" viewBox="0 0 24 24"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></symbol>
+    <symbol id="i-Pause" viewBox="0 0 24 24"><rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/></symbol>
+    <symbol id="i-BookOpen" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+    <symbol id="i-Layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></symbol>
+    <symbol id="i-LayoutList" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/><path d="M14 4h7"/><path d="M14 9h7"/><path d="M14 15h7"/><path d="M14 20h7"/></symbol>
+    <symbol id="i-Shuffle" viewBox="0 0 24 24"><path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/></symbol>
+    <symbol id="i-RotateCcw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+    <symbol id="i-ArrowUpRight" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol>
+    <symbol id="i-Bookmark" viewBox="0 0 24 24"><path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z"/></symbol>
+    <symbol id="i-ChevronDown" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-LayoutGrid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol>
+    <symbol id="i-ArrowUp" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></symbol>
+    <symbol id="i-Check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-X" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-ListTree" viewBox="0 0 24 24"><path d="M8 5h13"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="M3 10a2 2 0 0 0 2 2h3"/><path d="M3 5v12a2 2 0 0 0 2 2h3"/></symbol>
+    <symbol id="i-Plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+    <symbol id="i-FolderOpen" viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="#top" aria-label="Ledger 马克思主义基本原理首页">
+        <svg viewBox="0 0 36 36" width="34" height="34" fill="currentColor" aria-hidden="true"><path d="M1 11 18 2l17 9-17 9zM1 18l5-2.7L18 22l12-6.7 5 2.7-17 9zM1 25l5-2.7L18 29l12-6.7 5 2.7-17 9z"/></svg>Ledger
+      </a>
+      <nav aria-label="题库导航">
+        <a href="#practice">章节练习</a><a href="#saved">我的收藏</a><a href="#wrong">错题复盘</a><a href="#import">题库管理</a>
+      </nav>
+      <div class="tools">
+        <button id="motion" title="暂停动效" aria-label="暂停动效"><svg class="icon" aria-hidden="true"><use href="#i-AudioLines"/></svg></button>
+        <button id="theme" title="切换至浅色" aria-label="切换至浅色"><svg class="icon" aria-hidden="true"><use href="#i-Sun"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="hero">
+      <canvas id="wave" aria-hidden="true"></canvas>
+      <div class="wrap">
+        <div class="overline"><i></i> BASIC PRINCIPLES OF MARXISM</div>
+        <h1>马克思主义基本原理<span>.</span></h1>
+        <div class="metrics">
+          <span><svg class="icon" aria-hidden="true"><use href="#i-BookOpen"/></svg> <b id="chapterCount">8</b>章节</span>
+          <span><svg class="icon" aria-hidden="true"><use href="#i-Layers"/></svg> <b id="bankCount">358</b>题目</span>
+          <span><svg class="icon" aria-hidden="true"><use href="#i-LayoutList"/></svg> <b>3</b>题型</span>
+        </div>
+      </div>
+    </section>
+    <div class="wrap workspace">
+      <section id="practice" class="view">
+        <aside id="path">
+          <h2><svg class="icon" aria-hidden="true"><use href="#i-ListTree"/></svg> 章节目录</h2>
+          <div id="chapters"></div>
+          <select id="chapterSelect" hidden aria-label="当前章节"></select>
+          <button id="chooseGroup" aria-haspopup="dialog" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#i-ListTree"/></svg>
+            <span></span><small>切换</small>
+          </button>
+          <div class="sheet">
+            <h2><svg class="icon" aria-hidden="true"><use href="#i-LayoutGrid"/></svg> 答题卡</h2>
+            <div id="numbers"></div>
+          </div>
+        </aside>
+        <div class="paper">
+          <div class="toolbar">
+            <div class="progress" aria-live="polite">
+              <button id="jumpMenu" title="打开答题卡" aria-label="打开答题卡" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-LayoutGrid"/></svg></button>
+              <div>答题进度 <span><b id="answeredStat">0</b> / <span id="totalStat">18</span></span></div>
+              <div class="rail"><div id="fill"></div></div>
+            </div>
+            <button id="shuffleBtn" aria-label="随机排序" title="随机排序"><svg class="icon" aria-hidden="true"><use href="#i-Shuffle"/></svg><span>随机</span></button>
+            <button id="resetBtn" aria-label="重新作答" title="重新作答"><svg class="icon" aria-hidden="true"><use href="#i-RotateCcw"/></svg><span>重置</span></button>
+            <button class="button primary" id="submitBtn">提交答卷 <svg class="icon" aria-hidden="true"><use href="#i-ArrowUpRight"/></svg></button>
+          </div>
+          <div id="resultPanel" hidden>
+            <h2 id="resultTitle"></h2><p id="resultText"></p>
+            <div id="resultWrong" class="review-list"></div>
+          </div>
+          <div id="questionList"></div>
+          <div class="actions"><a class="button" href="#practice"><svg class="icon" aria-hidden="true"><use href="#i-ArrowUp"/></svg> 返回首题</a><button class="button primary" id="finish">提交答卷 <svg class="icon" aria-hidden="true"><use href="#i-ArrowUpRight"/></svg></button></div>
+        </div>
+      </section>
+      <section class="view" id="saved" hidden>
+        <div class="section-head"><h2><svg class="icon" aria-hidden="true"><use href="#i-Bookmark"/></svg> 我的收藏</h2><span id="savedCount"></span></div>
+        <div id="savedList" class="review-list"></div>
+      </section>
+      <section class="view" id="wrong" hidden>
+        <div class="section-head"><h2>错题复盘</h2><button class="button" id="clearHistoryBtn">清除历史错题</button></div>
+        <div id="historyList" class="review-list"></div>
+      </section>
+      <section class="view" id="import" hidden>
+        <div class="section-head"><h2>题库管理</h2><button class="button" id="exportBtn">导出本机题库</button></div>
+        <div class="ai-workspace">
+          <div class="upload-stage">
+            <h3>原题照片预览</h3>
+            <p class="muted small">照片仅在本机预览。识别题目需另行将原图发送到 Codex。</p>
+            <div class="dropzone" id="dropzone"><div><strong>选择本章题目照片</strong><br><span class="small">支持 JPG、PNG，可一次选择多张</span><br><button class="button light" id="choosePhotoBtn" type="button">选择照片</button></div></div>
+            <input id="photoInput" type="file" accept="image/*" multiple>
+            <p class="batch-status" id="batchStatus">尚未选择照片。</p>
+            <div class="preview-grid" id="previewGrid"></div>
+          </div>
+          <aside class="package-stage">
+            <div><h3>题库录入标准</h3><ol><li>保持原题题干与选项，不擅自改写。</li><li>答案先独立推导，再与截图或教材口径核对。</li><li>解析说明正确理由、错误选项和易错点。</li><li>有争议的题目标注置信水平和判分口径。</li></ol></div>
+            <div class="package-actions"><button class="button primary" id="copyRequestBtn" type="button">复制给 Codex 的处理要求</button><label class="button ghost" for="importInput">本机预览 JSON 更新包</label><input id="importInput" type="file" accept="application/json" hidden></div>
+          </aside>
+        </div>
+        <details class="manual-entry">
+            <summary>手动新增题目</summary>
+          <div class="manual-entry-body">
+            <form id="questionForm">
+              <label class="field">所属章节<input id="newChapter" type="text" value="第二章节" required></label>
+              <label class="field">题型<select id="newType"><option value="single">单选题</option><option value="multiple">多选题</option><option value="judge">判断题</option></select></label>
+              <label class="field">题干<textarea id="newStem" required placeholder="完整录入题干"></textarea></label>
+              <label class="field">选项（每行一项，格式：A|选项内容）<textarea id="newOptions" placeholder="A|...&#10;B|...&#10;C|...&#10;D|..."></textarea></label>
+              <label class="field">标准答案（如多选填 ABD；判断填 对 或 错）<input id="newAnswer" type="text" required></label>
+              <label class="field">解析<textarea id="newExplanation" required placeholder="说明正确理由、错误选项和易错点"></textarea></label>
+              <button class="button dark" type="submit">保存到本机题库</button>
+            </form>
+          </div>
+        </details>
+      </section>
+    </div>
+  </main>
+  <dialog id="mobileSheet" aria-labelledby="sheetTitle">
+    <div class="section-head">
+      <h2 id="sheetTitle">答题卡</h2>
+      <form method="dialog"><button aria-label="关闭答题卡" title="关闭"><svg class="icon" aria-hidden="true"><use href="#i-X"/></svg></button></form>
+    </div>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <footer class="wrap">Ledger &nbsp; / &nbsp; 马克思主义基本原理 <span>收藏、错题与自建题目仅保存在当前浏览器</span></footer>
+  <footer class="footer"><div class="footer-inner"><strong>马克思主义基本原理 · 章节题库</strong><p class="small">适合手机和电脑打开。题库和错题记录保存在本机浏览器；发布到 GitHub Pages 后，仍然不会自动同步到其他设备。</p></div></footer>
+
+  <script src="marxism.js"></script>
+  <script>
+    const storageKey='marxism-question-bank-v1'; const historyKey='marxism-wrong-history-v1';
+    let customQuestions=[]; let activeQuestions=[]; let lastSubmitted=false; let selectedPhotoFiles=[];
+    const $=s=>document.querySelector(s);
+    const typeName={single:'单选题',multiple:'多选题',judge:'判断题'};
+    function loadData(){ try{customQuestions=JSON.parse(localStorage.getItem(storageKey)||'[]');}catch{customQuestions=[];} }
+    function allQuestions(){ return [...baseQuestions,...customQuestions]; }
+    function answerText(q){ return q.type==='judge' ? (q.answer==='A'?'对':'错') : q.answer; }
+    function escapeHtml(value){ return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    function saveHistory(wrong){
+      if (!wrong.length) return;
+      try {
+        const old = JSON.parse(localStorage.getItem(historyKey)||'[]');
+        const latest = wrong.map(({q,your})=>({
+          id:q.id, stem:q.stem, your:answerText({...q,answer:your}),
+          answer:answerText(q), time:new Date().toLocaleString('zh-CN')
+        }));
+        const ids = new Set(latest.map(x=>x.id));
+        localStorage.setItem(historyKey,JSON.stringify([...latest,...old.filter(x=>!ids.has(x.id))]));
+        renderHistory();
+      } catch { showToast('错题保存失败，请检查浏览器存储空间。'); }
+    }
+    function parseOptions(text){ return text.split(/\n+/).map(s=>s.trim()).filter(Boolean).map(line=>{ const p=line.indexOf('|'); return p>0?[line.slice(0,p).trim().toUpperCase(),line.slice(p+1).trim()]:null; }).filter(Boolean); }
+    function saveNewQuestion(e){ e.preventDefault(); const type=$('#newType').value; let ans=$('#newAnswer').value.trim().toUpperCase(); if(type==='judge') ans=ans==='对'||ans==='A'?'A':'B'; let options=parseOptions($('#newOptions').value); if(type==='judge') options=[['A','对'],['B','错']]; const q={id:'custom-'+Date.now(),chapter:$('#newChapter').value.trim()||'自建章节',type,stem:$('#newStem').value.trim(),options,answer:ans,explanation:$('#newExplanation').value.trim()}; if((type!=='judge'&&q.options.length<2)||!q.stem||!q.answer||!q.explanation){showToast('请把题干、选项、答案和解析填写完整。');return;} customQuestions.push(q); localStorage.setItem(storageKey,JSON.stringify(customQuestions)); renderChapters(); $('#chapterSelect').value=q.chapter; renderQuestions(); e.target.reset(); $('#newChapter').value=q.chapter; showToast('已保存到本机题库。'); }
+    function exportBank(){ const blob=new Blob([JSON.stringify({version:1,exportedAt:new Date().toISOString(),questions:customQuestions},null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='我的马克思主义基本原理题库.json'; a.click(); URL.revokeObjectURL(a.href); }
+    function normalizeQuestion(q,index){ if(!q||!['single','multiple','judge'].includes(q.type)||typeof q.stem!=='string'||typeof q.answer!=='string'||typeof q.explanation!=='string')throw new Error(`第 ${index+1} 道题结构不完整`); const options=q.type==='judge'?[['A','对'],['B','错']]:q.options; if(!Array.isArray(options)||options.length<2||options.some(o=>!Array.isArray(o)||o.length<2))throw new Error(`第 ${index+1} 道题选项格式错误`); const keys=options.map(o=>String(o[0]).toUpperCase()); const answer=q.type==='judge'?(q.answer==='对'||q.answer.toUpperCase()==='A'?'A':'B'):q.answer.toUpperCase().split('').sort().join(''); if(!answer.split('').every(x=>keys.includes(x)))throw new Error(`第 ${index+1} 道题答案不在选项中`); return {...q,id:q.id||`import-${Date.now()}-${index}`,chapter:q.chapter||'导入章节',options:options.map(o=>[String(o[0]).toUpperCase(),String(o[1])]),answer}; }
+    function importBank(e){ const file=e.target.files[0]; if(!file)return; const reader=new FileReader(); reader.onload=()=>{try{const data=JSON.parse(reader.result);const incoming=Array.isArray(data)?data:data.questions;if(!Array.isArray(incoming))throw new Error('文件中没有 questions 数组');const clean=incoming.map(normalizeQuestion);customQuestions=[...customQuestions,...clean];localStorage.setItem(storageKey,JSON.stringify(customQuestions));renderChapters();$('#chapterSelect').value=clean[0]?.chapter||$('#chapterSelect').value;renderQuestions();showToast(`已导入 ${clean.length} 道题。`);}catch(error){showToast(`导入失败：${error.message}`);} }; reader.readAsText(file); e.target.value=''; }
+    function setupPhotos(){ const input=$('#photoInput'),zone=$('#dropzone'); $('#choosePhotoBtn').addEventListener('click',()=>input.click()); input.addEventListener('change',()=>showPhotos(input.files)); ['dragenter','dragover'].forEach(e=>zone.addEventListener(e,ev=>{ev.preventDefault();zone.classList.add('drag');})); ['dragleave','drop'].forEach(e=>zone.addEventListener(e,ev=>{ev.preventDefault();zone.classList.remove('drag');})); zone.addEventListener('drop',ev=>showPhotos(ev.dataTransfer.files)); }
+    function showPhotos(files){ const grid=$('#previewGrid'); grid.innerHTML=''; selectedPhotoFiles=[...files].filter(f=>f.type.startsWith('image/')); selectedPhotoFiles.forEach((file,index)=>{const img=document.createElement('img');img.alt=`第 ${index+1} 张题目照片预览`;img.src=URL.createObjectURL(file);grid.appendChild(img);}); $('#batchStatus').textContent=selectedPhotoFiles.length?`已选择 ${selectedPhotoFiles.length} 张照片。请在 Codex 对话中按相同顺序上传原图。`:'没有识别到可用图片。'; }
+    async function copyAnalysisRequest(){ const count=selectedPhotoFiles.length; const names=selectedPhotoFiles.map((f,i)=>`${i+1}. ${f.name}`).join('\n'); const text=`请处理我随本消息上传的马克思主义基本原理题目照片，并更新现有题库网站。\n\n章节名称：【请填写】\n照片数量：${count||'请填写'}\n${names?`文件顺序：\n${names}\n`:''}\n要求：\n1. 逐题完整识别原题、题型和全部选项，不擅自改写。\n2. 不依赖截图中已有答案，先独立求解，再与截图答案及可靠马克思主义基本原理知识核对。\n3. 每题给出标准答案、清晰解析、错误选项原因和易错点；存在口径差异时标注置信水平。\n4. 检查重复题、缺页、模糊文字和题号连续性。\n5. 完成后生成兼容当前网站的 JSON 题库更新包，并把新章节实际加入网站后验证。`; try{await navigator.clipboard.writeText(text);showToast('处理要求已复制。回到 Codex 对话，上传原图并粘贴即可。');}catch{showToast('浏览器未允许复制，请在 Codex 对话中直接说明章节名称并上传原图。');} }
+    function showToast(message){ const toast=$('#toast'); toast.textContent=message; toast.classList.add('show'); clearTimeout(showToast.timer); showToast.timer=setTimeout(()=>toast.classList.remove('show'),3200); }
+  </script>
+  <dialog id="picker" aria-labelledby="pickerTitle">
+    <header><strong id="pickerTitle">选择练习</strong>
+      <button aria-label="关闭" title="关闭"><svg class="icon" aria-hidden="true"><use href="#i-X"/></svg></button>
+    </header>
+    <div class="pickerBody"><div id="units"></div><div id="sets"></div></div>
+  </dialog>
+  <script src="quiz.js?v=resume1"></script>
+  <script src="wave.js"></script>
+</body>
+</html>
