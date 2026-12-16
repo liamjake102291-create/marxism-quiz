@@ -17,7 +17,8 @@
       b.setAttribute('aria-label',label);
       b.innerHTML=icon(key);
     }
-    $('meta[name=theme-color]').content=light?'#f4f6f7':'#0b0d10';
+    document.documentElement.classList.toggle('still',paused);
+    $('meta[name=theme-color]').content=light?'#f8f7f4':'#101011';
   }
   function resize() {
     const ratio = Math.min(devicePixelRatio,2);
@@ -31,56 +32,26 @@
   function draw() {
     if(!w || !h) return;
     const compact = w<=680;
-    const start = w*.29;
-    const width=w-start;
-    const rows=compact?33:56;
-    const cols=Math.ceil(width/(compact?4:5));
-    const grad=ctx.createLinearGradient(start,0,w,0);
-    const palette=light?['#007858','#008775','#619800','#639000']:['#00ddbf','#31f5da','#caff45','#81fb81'];
-    [0,.31,.69,1].forEach((pos,i)=>grad.addColorStop(pos,palette[i]));
+    const t=time*.00056;
     ctx.clearRect(0,0,w,h);
-    ctx.fillStyle=ctx.strokeStyle=grad;
-    ctx.lineWidth=.7;
-    // A fine plotting grid behind the wave.
-    const step=compact?40:56;
-    ctx.beginPath();
-    for(let x=w-step/2;x>start;x-=step){
-      for(let y=h/2-step*3;y<h;y+=step){
-        ctx.moveTo(x,y); ctx.lineTo(x+step,y);
-        ctx.moveTo(x,y); ctx.lineTo(x,y+step);
-      }
-    }
-    ctx.globalAlpha=.075;
-    ctx.stroke();
-    for(let x=w-step/2;x>start;x-=2*step){
-      for(let y=h/2-step;y<h;y+=2*step){
-        ctx.globalAlpha=.48;
-        ctx.fillRect(x-3,y,7,1);
-        ctx.fillRect(x,y-3,1,7);
-      }
-    }
-    const t=time*.00065;
-    ctx.globalCompositeOperation=light?'source-over':'lighter';
-    for(let r=0;r<rows;r++){
-      const v=r/(rows-1);
-      const amp=.8+.2*Math.cos(5*v+t);
-      const offset=.06*Math.sin(t*.83+v*3.7);
-      const radius=.7+.45*Math.cos(v*8);
-      const line=r%6===0;
+    const ink=ctx.createLinearGradient(w*.46,0,w,h*.35);
+    ink.addColorStop(0,'#ae2735');
+    ink.addColorStop(.48,light?'#cf3529':'#ff5644');
+    ink.addColorStop(.78,light?'#b57429':'#ffcf87');
+    ink.addColorStop(1,'#ce3730');
+    ctx.strokeStyle=ink;
+    const count=compact?54:105;
+    const fold=.73+.04*Math.sin(t);
+    for(let i=0;i<count;i++){
+      const v=i/count;
+      const crest=.19*Math.sin(t+v*3);
       ctx.beginPath();
-      for(let c=0;c<=cols;c++){
-        const u=c/cols;
-        const x=start+u*width;
-        const peak=u-.635-.22*v-offset;
-        const hill=u-.14-.25*v+.03*Math.cos(t+v);
-        const y=h*(.67+.28*v-.53*amp*Math.exp(-peak*peak*51)
-          -.31*Math.exp(-hill*hill*59)+.067*Math.sin(u*17-v*8+t)
-          +.048*Math.sin(v*9+u*9-t));
-        if(line) ctx.lineTo(x,y);
-        else ctx.rect(x,y,radius*1.55,radius*1.55);
-      }
-      ctx.globalAlpha=line?.48:.43+.33*Math.cos(v*7+t*.6);
-      if(line) ctx.stroke(); else ctx.fill();
+      ctx.moveTo(w*.29,h*(1.2-v*.28));
+      ctx.bezierCurveTo(w*.57,h*(1.1-v*1.6),w*(fold-.09),h*(.26+v*.6+crest),w*fold,h*(.54+v*.23+crest));
+      ctx.bezierCurveTo(w*(fold+.13),h*(.92-v*.4+crest),w*.94,h*(-.5+v*1.38),w*1.08,h*(.3+v*.82));
+      ctx.lineWidth=i%12===0?1.65:.82;
+      ctx.globalAlpha=.46+.31*Math.cos(12*v-t*2);
+      ctx.stroke();
     }
     // Keep the title and counts on an opaque, quiet field at any width.
     ctx.globalCompositeOperation='destination-in';
@@ -91,7 +62,7 @@
     ctx.globalAlpha=1;
     ctx.fillStyle=mask;
     ctx.fillRect(0,0,w,h);
-    if(compact) {
+    if(compact && !CSS.supports('mask-image','linear-gradient(black,transparent)')) {
       const fade=ctx.createLinearGradient(0,h*.56,0,h*.87);
       fade.addColorStop(0,'black');
       fade.addColorStop(1,'transparent');

@@ -233,3 +233,41 @@ footer.wrap{padding:25px 0;border-top:1px solid var(--line);margin-top:42px}
   .metrics{gap:6px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+:root{
+ --bg:#101011;--panel:#19191b;--input:#202023;--hover:#292729;
+ --text:#faf6ee;--body:#ede7e1;--line:#353336;--sub:#b8b2ac;
+ --accent:#ff8978;--button:#ff7865;--ink:#260c08;--tint:#362120;--gold:#efc790
+}
+:root[data-theme=light]{
+ --bg:#f8f7f4;--panel:#fff;--input:#faf9f8;--hover:#f1efeb;--line:#dfdbd6;
+ --accent:#ab3023;--button:#b62e20;--ink:#fff;--tint:#ffede8;--gold:#865326
+}
+h1,.brand,.num{font-family:Georgia,"Songti SC","Noto Serif CJK SC",SimSun,serif}
+.hero{background:linear-gradient(110deg,var(--bg) 42%,var(--tint))}
+.overline,.metrics .icon,.num{color:var(--gold)}
+.primary,.dark,.primary:hover,.dark:hover{background:var(--button);color:var(--ink)}
+.primary:hover,.dark:hover{filter:brightness(1.08)}
+.question{border-radius:8px;box-shadow:0 6px 24px #00000008}
+.stem{line-height:1.8}
+.option b{font-family:Georgia,serif}
+.groups .current{box-shadow:inset 2px 0 var(--accent)}
+#fill{background:linear-gradient(90deg,var(--accent),var(--gold),var(--accent));background-size:200% 100%}
+@media(max-width:680px){
+ #wave{mask-image:linear-gradient(to bottom,transparent 50%,black 88%)}
+ .hero .wrap{padding-bottom:36px}
+}
+@media(prefers-reduced-motion:no-preference){
+ :root:not(.still) :is(.hero .wrap,.groups:not([hidden]),.result:not([hidden]),#resultPanel:not([hidden]),details[open]>div,.question:nth-child(-n+3)){animation:unfold .4s ease-out both}
+ :root:not(.still) .question:nth-child(2){animation-delay:.06s}
+ :root:not(.still) .question:nth-child(3){animation-delay:.12s}
+ :root:not(.still) :is(.option:has(:checked) .icon,.bookmark[aria-pressed=true] svg){animation:stamp .33s ease-out}
+ :root:not(.still) #fill{animation:gild 3s linear infinite}
+ :root:not(.still) :is(.option,.primary,.chapter-name,.groups button){transition:background .22s,border-color .22s,transform .22s}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ :root:not(.still) .option:hover{transform:translateX(3px)}
+ :root:not(.still) .primary:hover{transform:translateY(-2px)}
+}
+@keyframes unfold{from{opacity:0;transform:translateY(8px)}}
+@keyframes stamp{from{transform:scale(.45) rotate(-15deg)}65%{transform:scale(1.17)}}
+@keyframes gild{to{background-position:-200% 0}}
