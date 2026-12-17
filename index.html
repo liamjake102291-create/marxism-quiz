@@ -10,6 +10,7 @@
   <script>
     try { if(localStorage.getItem('marxism-theme')==='light') document.documentElement.dataset.theme='light'; } catch {}
   </script>
+  <style>.device-store{margin:14px 0;color:var(--sub);font-size:14px}.device-store summary{cursor:pointer;padding:12px 0}.device-store>div{display:flex;flex-wrap:wrap;gap:10px;padding-bottom:14px}</style>
 </head>
 <body id="top">
   <!-- Lucide icons, see lucide-LICENSE.txt -->
@@ -97,6 +98,18 @@
       </section>
       <section class="view" id="saved" hidden>
         <div class="section-head"><h2><svg class="icon" aria-hidden="true"><use href="#i-Bookmark"/></svg> 我的收藏</h2><span id="savedCount"></span></div>
+        <details class="device-store">
+          <summary>设备存档 · <span id="archiveState" role="status">本机保存</span></summary>
+          <div>
+            <button class="button" id="backup">导出存档</button>
+            <label class="button">恢复存档<input type="file" accept=".json" id="restore" hidden></label>
+            <input id="pairCode" aria-label="配对码或服务地址" placeholder="配对码或 Cloudflare 服务地址" autocomplete="off" spellcheck="false" type="password" style="width:100%">
+            <button class="button" id="connect">配对</button>
+            <button class="button" id="copyPair">复制配对码</button>
+            <button class="button" id="pull">取回云端</button>
+            <button class="button" id="push">上传本机</button>
+          </div>
+        </details>
         <div id="savedList" class="review-list"></div>
       </section>
       <section class="view" id="wrong" hidden>
@@ -159,13 +172,13 @@
     function saveHistory(wrong){
       if (!wrong.length) return;
       try {
-        const old = JSON.parse(localStorage.getItem(historyKey)||'[]');
+        const old = JSON.parse(archiveStore.getItem(historyKey)||'[]');
         const latest = wrong.map(({q,your})=>({
           id:q.id, stem:q.stem, your:answerText({...q,answer:your}),
           answer:answerText(q), time:new Date().toLocaleString('zh-CN')
         }));
         const ids = new Set(latest.map(x=>x.id));
-        localStorage.setItem(historyKey,JSON.stringify([...latest,...old.filter(x=>!ids.has(x.id))]));
+        archiveStore.setItem(historyKey,JSON.stringify([...latest,...old.filter(x=>!ids.has(x.id))]));
         renderHistory();
       } catch { showToast('错题保存失败，请检查浏览器存储空间。'); }
     }
@@ -185,7 +198,7 @@
     </header>
     <div class="pickerBody"><div id="units"></div><div id="sets"></div></div>
   </dialog>
-  <script src="quiz.js?v=resume1"></script>
-  <script src="wave.js?v=folio"></script>
+  <script src="archive.js?v=3"></script>
+
 </body>
 </html>

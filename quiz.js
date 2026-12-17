@@ -3,7 +3,7 @@ const pad = n => String(n).padStart(2,'0');
 const chapterOf = q => String(q.chapter || '第一章节');
 const chapters = new Map();
 let bookmarks = new Set();
-try { bookmarks = new Set(JSON.parse(localStorage.getItem('marxism-saved') || '[]')); } catch {}
+try { bookmarks = new Set(JSON.parse(archiveStore.getItem('marxism-saved') || '[]')); } catch {}
 
 function renderChapters() {
   const selector = $('#chapterSelect');
@@ -60,17 +60,17 @@ function choose(group) {
 const progressKey = 'marxism-progress-v1:';
 let resumeIndex = -1;
 function readProgress(key) {
-  try { return JSON.parse(localStorage.getItem(progressKey + key)); }
+  try { return JSON.parse(archiveStore.getItem(progressKey + key)); }
   catch { return null; }
 }
 function saveProgress() {
   const group = $('#chapterSelect').value;
   const rows = activeQuestions.map((q,i)=>[q.id,answers($('#questionList').children[i])]);
   try {
-    localStorage.setItem(progressKey+'group:'+group, JSON.stringify({
+    archiveStore.setItem(progressKey+'group:'+group, JSON.stringify({
       rows, position:activeQuestions[resumeIndex]?.id, submitted:lastSubmitted
     }));
-    localStorage.setItem(progressKey+'last',JSON.stringify(group));
+    archiveStore.setItem(progressKey+'last',JSON.stringify(group));
   } catch { showToast('进度保存失败，请检查浏览器存储设置。'); }
 }
 function resumePractice() {
@@ -104,6 +104,7 @@ function renderQuestions() {
   resumeIndex = activeQuestions.findIndex(q=>q.id===draft?.position);
   drawPaper(saved);
   if (draft?.submitted && !remaining.size && saved.size===ordered.length) markResults(true);
+  if(initializingArchive)return;
   saveProgress();
 }
 
@@ -209,7 +210,7 @@ function review(q,summary,meta) {
 
 function renderHistory() {
   let list=[];
-  try {list=JSON.parse(localStorage.getItem(historyKey)||'[]');} catch {}
+  try {list=JSON.parse(archiveStore.getItem(historyKey)||'[]');} catch {}
   const bank=new Map(allQuestions().map(q=>[q.id,q]));
   $('#historyList').innerHTML=list.map(x=>review(bank.get(x.id),x.stem,
     `你的答案：${x.your}　正确答案：${x.answer}　${x.time}`)).join('')||'<div class="empty">暂无历史错题</div>';
@@ -225,7 +226,7 @@ function renderSaved() {
 function toggleSaved(q) {
   if(bookmarks.has(q.id)) bookmarks.delete(q.id);
   else bookmarks.add(q.id);
-  try {localStorage.setItem('marxism-saved',JSON.stringify([...bookmarks]));} catch {showToast('当前浏览器无法保存收藏。');}
+  try {archiveStore.setItem('marxism-saved',JSON.stringify([...bookmarks]));} catch {showToast('当前浏览器无法保存收藏。');}
   const i=activeQuestions.indexOf(q);
   if(i>=0) $('#questionList').children[i].querySelector('.bookmark').outerHTML=bookmark(q);
   if(!$('#saved').hidden) renderSaved();
@@ -243,11 +244,13 @@ function route() {
 }
 
 loadData();
+let initializingArchive=true;
 renderChapters();
 const lastGroup = readProgress('last');
 if ([...$('#chapterSelect').options].some(o=>o.value===lastGroup)) $('#chapterSelect').value=lastGroup;
 renderQuestions();
 renderHistory();
+initializingArchive=false;
 $('#chapterSelect').onchange=()=>{
   renderQuestions();
   resumePractice();
@@ -358,7 +361,7 @@ $('#shuffleBtn').onclick=()=>{
   $('#practice').scrollIntoView();
 };
 $('#clearHistoryBtn').onclick=()=>{
-  if(confirm('确认清除本机的全部历史错题？')){localStorage.removeItem(historyKey);renderHistory();}
+  if(confirm('确认清除本机的全部历史错题？')){archiveStore.removeItem(historyKey);renderHistory();}
 };
 $('#questionForm').onsubmit=saveNewQuestion;
 $('#exportBtn').onclick=exportBank;
