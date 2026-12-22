@@ -58,26 +58,123 @@ function choose(group) {
 }
 
 const progressKey = 'marxism-progress-v1:';
+const mockGroup = '@mock-v1';
+const mockPlan = [
+  {type:'judge', total:10},
+  {type:'single', total:20},
+  {type:'multiple', total:20}
+];
+const retryGroup = '@retry-v1';
+let mode = '#practice';
+function progressGroup(view) {
+  if (view==='#retry') return retryGroup;
+  if (view==='#mock') return mockGroup;
+  return $('#chapterSelect').value;
+}
+
+function shuffle(items) {
+  for (let i=items.length-1;i>0;i--) {
+    const j=Math.floor(Math.random()*(i+1));
+    [items[i],items[j]]=[items[j],items[i]];
+  }
+  return items;
+}
+
+const stemKey = q => q.stem.normalize('NFKC').replace(/[\s，。,.、()？?！!：:]/g,'');
+function makeMockPaper() {
+  const used = new Set();
+  return mockPlan.flatMap(({type,total})=>{
+    const part=[];
+    for (const q of shuffle(baseQuestions.filter(q=>q.type===type))) {
+      const key=stemKey(q);
+      if (used.has(key)) continue;
+      used.add(key);
+      part.push(q);
+      if (part.length===total) return part;
+    }
+    throw new Error('题库中不重复的题目不足，无法生成模拟卷。');
+  });
+}
+
+function restoreMock(saved) {
+  const bank = new Map(baseQuestions.map(q=>[q.id,q]));
+  const paper = [...saved.keys()].map(id=>bank.get(id));
+  if (paper.some(q=>!q) || new Set(paper.map(stemKey)).size!==paper.length) return null;
+  let start=0;
+  for (const {type,total} of mockPlan) {
+    const part=paper.slice(start,start+total);
+    if (part.length!==total || part.some(q=>q.type!==type)) return null;
+    start+=total;
+  }
+  return start===paper.length ? paper : null;
+}
+
+for (const {type,total} of mockPlan) {
+  const button=document.createElement('button');
+  button.innerHTML=`${typeName[type]} <b>${total}</b>`;
+  button.title='跳到'+typeName[type];
+  button.onclick=()=>jump(activeQuestions.findIndex(q=>q.type===type));
+  $('#mockTypes').append(button);
+}
+
 let resumeIndex = -1;
 function readProgress(key) {
   try { return JSON.parse(archiveStore.getItem(progressKey + key)); }
   catch { return null; }
 }
 function saveProgress() {
-  const group = $('#chapterSelect').value;
+  const group = progressGroup(mode);
   const rows = activeQuestions.map((q,i)=>[q.id,answers($('#questionList').children[i])]);
   try {
     archiveStore.setItem(progressKey+'group:'+group, JSON.stringify({
       rows, position:activeQuestions[resumeIndex]?.id, submitted:lastSubmitted
     }));
-    archiveStore.setItem(progressKey+'last',JSON.stringify(group));
+    if (mode==='#practice') archiveStore.setItem(progressKey+'last',JSON.stringify(group));
   } catch { showToast('进度保存失败，请检查浏览器存储设置。'); }
 }
 function resumePractice() {
   if (resumeIndex >= 0) jump(resumeIndex);
   else $('#practice').scrollIntoView();
 }
-function renderQuestions() {
+function renderQuestions(view='#practice', fresh=false) {
+  const retry=view==='#retry', mock=view==='#mock';
+  const draft = fresh ? null : readProgress('group:'+progressGroup(view));
+  const saved = new Map(Array.isArray(draft?.rows) ? draft.rows : []);
+  let restored=false;
+  if (retry) {
+    activeQuestions=retryQuestions();
+    if (!activeQuestions.length) {
+      location.hash='#wrong';
+      return;
+    }
+  } else if (mock) {
+    const previous=restoreMock(saved);
+    try { activeQuestions=previous || makeMockPaper(); }
+    catch (err) { showToast(err.message); location.hash='#practice'; return; }
+    restored=!!previous;
+    if (!restored) saved.clear();
+  } else {
+    restored=loadChapter(saved);
+  }
+  mode=view;
+  $('#retryInfo').hidden=!retry;
+  $('#retryNext').hidden=true;
+  $('#practice').classList.remove('retry-complete');
+  $('#resetBtn').hidden=false;
+  $('#mockInfo').hidden=!mock;
+  $('#chapterDirectory').hidden=mock || retry;
+  $('#shuffleBtn').hidden=mock || retry;
+  $('#resetBtn').title=mock?'重做本卷':'重新作答';
+  $('#resetBtn').setAttribute('aria-label',$('#resetBtn').title);
+  $('.actions a').hash=view;
+  $('#totalStat').textContent=activeQuestions.length;
+  resumeIndex=restored || !mock ? activeQuestions.findIndex(q=>q.id===draft?.position) : -1;
+  drawPaper(saved);
+  if (restored && draft?.submitted) markResults(true);
+  if (!retry && (!initializingArchive || (mock && !restored))) saveProgress();
+}
+
+function loadChapter(saved) {
   const group = $('#chapterSelect').value;
   $('#chooseGroup span').textContent = group.replace(/章节(?= · |$)/,'章');
   [...$('#chapters').children].forEach((el,i)=>{
@@ -91,21 +188,14 @@ function renderQuestions() {
     }
   });
   activeQuestions = allQuestions().filter(q=>chapterOf(q)===group);
-  $('#totalStat').textContent = activeQuestions.length;
-  const draft = readProgress('group:'+group);
   const remaining = new Map(activeQuestions.map(q=>[q.id,q]));
-  const saved = new Map(Array.isArray(draft?.rows) ? draft.rows : []);
   const ordered = [];
   for (const id of saved.keys()) {
     if (remaining.has(id)) ordered.push(remaining.get(id));
     remaining.delete(id);
   }
   activeQuestions = ordered.concat([...remaining.values()]);
-  resumeIndex = activeQuestions.findIndex(q=>q.id===draft?.position);
-  drawPaper(saved);
-  if (draft?.submitted && !remaining.size && saved.size===ordered.length) markResults(true);
-  if(initializingArchive)return;
-  saveProgress();
+  return !remaining.size && saved.size===ordered.length;
 }
 
 function explanation(q) {
@@ -150,7 +240,15 @@ function answers(card) {
   return [...card.querySelectorAll('input:checked')].map(n=>n.value).sort().join('');
 }
 
+function placeNewPaper(submitted) {
+  const target=$(submitted ? '.result-heading' : '#mockInfo .mock-title');
+  if ($('#newPaper').parentElement===target) return;
+  $('#newPaper span').textContent=submitted?'再来一套':'换一套';
+  target.append($('#newPaper'));
+}
+
 function updateProgress() {
+  placeNewPaper(false);
   let count=0;
   [...$('#questionList').children].forEach((card,i)=>{
     const done = !!card.querySelector('input:checked');
@@ -175,11 +273,13 @@ function jump(i) {
 function markResults(restoring = false) {
   if (lastSubmitted) return $('#resultPanel').scrollIntoView();
   const wrong=[];
+  const resolved=new Set();
   activeQuestions.forEach((q,i)=>{
     const card=$('#questionList').children[i];
     const your=answers(card);
     const ok=your===q.answer;
     if(!ok) wrong.push({q,your,i});
+    else if(mode==='#retry') resolved.add(q.id);
     $('#numbers').children[i].classList.add(ok?'correct':'wrong');
     card.querySelectorAll('.option').forEach(label=>{
       const input=label.querySelector('input');
@@ -195,10 +295,27 @@ function markResults(restoring = false) {
   $('#resultText').textContent=`共 ${total} 题，答对 ${correct} 题，答错 ${wrong.filter(x=>x.your).length} 题，未答 ${wrong.filter(x=>!x.your).length} 题`;
   $('#resultWrong').innerHTML=wrong.map(({q,your,i})=>`<button data-index="${i}">Q${pad(i+1)} · ${your?'答错':'未答'} · 答案 ${escapeHtml(answerText(q))}</button>`).join('');
   $('#resultPanel').hidden=false;
+  if (mode==='#mock') placeNewPaper(true);
   lastSubmitted=true;
   if (restoring === true) return;
-  saveProgress();
-  saveHistory(wrong.filter(x=>x.your));
+  if (mode==='#retry') {
+    // Leave unanswered entries (including their previous wrong answer) intact.
+    if (!saveHistory(wrong.filter(x=>x.your),resolved)) {
+      updateProgress();
+      return;
+    }
+    try { archiveStore.removeItem(progressKey+'group:'+retryGroup); }
+    catch { showToast('本次练习草稿未能清除，请检查存储设置。'); }
+    const remaining=retryQuestions().length;
+    $('#practice').classList.add('retry-complete');
+    $('#questionList').querySelectorAll('input').forEach(input=>input.disabled=true);
+    $('#resetBtn').hidden=true;
+    $('#retryNext').textContent=remaining?'再练剩余 '+remaining+' 题':'返回错题复盘';
+    $('#retryNext').hidden=false;
+  } else {
+    saveProgress();
+    saveHistory(wrong.filter(x=>x.your));
+  }
   $('#resultPanel').scrollIntoView();
 }
 
@@ -208,10 +325,23 @@ function review(q,summary,meta) {
     <strong>标准答案：${escapeHtml(answerText(q))}</strong><p>${explanation(q)}</p></div>`:''}</details>`;
 }
 
-function renderHistory() {
-  let list=[];
-  try {list=JSON.parse(archiveStore.getItem(historyKey)||'[]');} catch {}
+function historyRows() {
+  try { return JSON.parse(archiveStore.getItem(historyKey)||'[]'); }
+  catch { return []; }
+}
+
+function retryQuestions() {
   const bank=new Map(allQuestions().map(q=>[q.id,q]));
+  return [...new Set(historyRows().map(row=>bank.get(row.id)).filter(Boolean))];
+}
+
+function renderHistory() {
+  const list=historyRows();
+  const bank=new Map(allQuestions().map(q=>[q.id,q]));
+  const count=retryQuestions().length;
+  $('#wrongCount').textContent=count+' 题';
+  $('#retryStart').hidden=!count;
+  $('#clearHistoryBtn').hidden=!list.length;
   $('#historyList').innerHTML=list.map(x=>review(bank.get(x.id),x.stem,
     `你的答案：${x.your}　正确答案：${x.answer}　${x.time}`)).join('')||'<div class="empty">暂无历史错题</div>';
 }
@@ -235,8 +365,10 @@ function toggleSaved(q) {
 function route() {
   const hash=location.hash;
   const view=['#wrong','#saved','#import'].includes(hash)?hash:'#practice';
+  const target=['#mock','#retry'].includes(hash)?hash:view;
+  if (view==='#practice' && (target!==mode || target==='#retry')) renderQuestions(target);
   document.querySelectorAll('.view').forEach(el=>el.hidden=el!==$(view));
-  document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.hash===view?'page':'false'));
+  document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.hash===(target==='#retry'?'#wrong':target)?'page':'false'));
   if(view==='#saved') renderSaved();
   if(view==='#practice' && hash!=='#top' && resumeIndex>=0) resumePractice();
   else if(!hash || hash==='#top') window.scrollTo(0,0);
@@ -248,7 +380,7 @@ let initializingArchive=true;
 renderChapters();
 const lastGroup = readProgress('last');
 if ([...$('#chapterSelect').options].some(o=>o.value===lastGroup)) $('#chapterSelect').value=lastGroup;
-renderQuestions();
+if (location.hash!=='#retry') renderQuestions(location.hash==='#mock'?'#mock':'#practice');
 renderHistory();
 initializingArchive=false;
 $('#chapterSelect').onchange=()=>{
@@ -342,18 +474,33 @@ $('#numbers').onclick=e=>{
 };
 $('#resultWrong').onclick=e=>{if(e.target.matches('button')) jump(Number(e.target.dataset.index));};
 $('#submitBtn').onclick=$('#finish').onclick=markResults;
+$('.actions a').onclick=e=>{
+  e.preventDefault();
+  jump(0);
+};
+$('#newPaper').onclick=()=>{
+  if (!lastSubmitted && $('#questionList input:checked') && !confirm('换一套模拟卷将替换本卷作答记录。历史错题和收藏会保留，确定换卷？')) return;
+  renderQuestions('#mock',true);
+  $('#practice').scrollIntoView();
+};
+$('#retryNext').onclick=()=>{
+  if (!retryQuestions().length) {
+    location.hash='#wrong';
+    return;
+  }
+  renderQuestions('#retry',true);
+  $('#practice').scrollIntoView();
+};
 $('#resetBtn').onclick=()=>{
-  if ($('#questionList input:checked') && !confirm('清空本组作答记录？历史错题会保留。')) return;
+  const prompt=mode==='#mock'?'清空本卷作答并重做原题？历史错题和收藏会保留。':'清空本组作答记录？历史错题会保留。';
+  if ($('#questionList input:checked') && !confirm(prompt)) return;
   resumeIndex=-1;
   drawPaper();
   saveProgress();
   $('#practice').scrollIntoView();
 };
 $('#shuffleBtn').onclick=()=>{
-  for(let i=activeQuestions.length-1;i>0;i--){
-    const j=Math.floor(Math.random()*(i+1));
-    [activeQuestions[i],activeQuestions[j]]=[activeQuestions[j],activeQuestions[i]];
-  }
+  shuffle(activeQuestions);
   const saved = new Map(readProgress('group:'+$('#chapterSelect').value)?.rows || []);
   resumeIndex=-1;
   drawPaper(saved);
@@ -361,7 +508,11 @@ $('#shuffleBtn').onclick=()=>{
   $('#practice').scrollIntoView();
 };
 $('#clearHistoryBtn').onclick=()=>{
-  if(confirm('确认清除本机的全部历史错题？')){archiveStore.removeItem(historyKey);renderHistory();}
+  if(confirm('确认清除全部历史错题和错题练习进度？')){
+    archiveStore.removeItem(historyKey);
+    archiveStore.removeItem(progressKey+'group:'+retryGroup);
+    renderHistory();
+  }
 };
 $('#questionForm').onsubmit=saveNewQuestion;
 $('#exportBtn').onclick=exportBank;

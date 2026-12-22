@@ -6,7 +6,7 @@
   <meta name="description" content="马克思主义基本原理章节题库练习、自动判分与错题复盘">
   <title>马克思主义基本原理 | 章节题库</title>
   <meta name="theme-color" content="#0b0d10">
-  <link rel="stylesheet" href="ledger.css?v=folio">
+  <link rel="stylesheet" href="ledger.css?v=retry1">
   <script>
     try { if(localStorage.getItem('marxism-theme')==='light') document.documentElement.dataset.theme='light'; } catch {}
   </script>
@@ -41,7 +41,7 @@
         <svg viewBox="0 0 36 36" width="34" height="34" fill="currentColor" aria-hidden="true"><path d="M1 11 18 2l17 9-17 9zM1 18l5-2.7L18 22l12-6.7 5 2.7-17 9zM1 25l5-2.7L18 29l12-6.7 5 2.7-17 9z"/></svg>Ledger
       </a>
       <nav aria-label="题库导航">
-        <a href="#practice">章节练习</a><a href="#saved">我的收藏</a><a href="#wrong">错题复盘</a><a href="#import">题库管理</a>
+        <a href="#practice">章节练习</a><a href="#mock">模拟练习</a><a href="#saved">我的收藏</a><a href="#wrong">错题复盘</a><a href="#import">题库管理</a>
       </nav>
       <div class="tools">
         <button id="motion" title="暂停动效" aria-label="暂停动效"><svg class="icon" aria-hidden="true"><use href="#i-AudioLines"/></svg></button>
@@ -65,6 +65,16 @@
     <div class="wrap workspace">
       <section id="practice" class="view">
         <aside id="path">
+          <div id="retryInfo" hidden>
+            <div class="mock-title"><strong>错题练习</strong><a href="#wrong" class="button">返回错题复盘</a></div>
+          </div>
+          <div id="mockInfo" hidden>
+            <div class="mock-title"><strong>模拟练习</strong>
+              <button id="newPaper" class="button" title="随机生成新试卷"><svg class="icon" aria-hidden="true"><use href="#i-Shuffle"/></svg><span>换一套</span></button>
+            </div>
+            <div id="mockTypes"></div>
+          </div>
+          <div id="chapterDirectory">
           <h2><svg class="icon" aria-hidden="true"><use href="#i-ListTree"/></svg> 章节目录</h2>
           <div id="chapters"></div>
           <select id="chapterSelect" hidden aria-label="当前章节"></select>
@@ -72,6 +82,7 @@
             <svg class="icon" aria-hidden="true"><use href="#i-ListTree"/></svg>
             <span></span><small>切换</small>
           </button>
+          </div>
           <div class="sheet">
             <h2><svg class="icon" aria-hidden="true"><use href="#i-LayoutGrid"/></svg> 答题卡</h2>
             <div id="numbers"></div>
@@ -89,7 +100,11 @@
             <button class="button primary" id="submitBtn">提交答卷 <svg class="icon" aria-hidden="true"><use href="#i-ArrowUpRight"/></svg></button>
           </div>
           <div id="resultPanel" hidden>
-            <h2 id="resultTitle"></h2><p id="resultText"></p>
+            <div class="result-heading">
+              <h2 id="resultTitle"></h2>
+              <button id="retryNext" class="button primary" hidden></button>
+            </div>
+            <p id="resultText"></p>
             <div id="resultWrong" class="review-list"></div>
           </div>
           <div id="questionList"></div>
@@ -113,7 +128,13 @@
         <div id="savedList" class="review-list"></div>
       </section>
       <section class="view" id="wrong" hidden>
-        <div class="section-head"><h2>错题复盘</h2><button class="button" id="clearHistoryBtn">清除历史错题</button></div>
+        <div class="section-head">
+          <h2>错题复盘 <small id="wrongCount"></small></h2>
+          <div class="review-actions">
+            <button id="clearHistoryBtn">清除历史错题</button>
+            <a class="button primary" id="retryStart" href="#retry" hidden><svg class="icon" aria-hidden="true"><use href="#i-ListTree"/></svg>练习错题</a>
+          </div>
+        </div>
         <div id="historyList" class="review-list"></div>
       </section>
       <section class="view" id="import" hidden>
@@ -169,8 +190,8 @@
     function allQuestions(){ return [...baseQuestions,...customQuestions]; }
     function answerText(q){ return q.type==='judge' ? (q.answer==='A'?'对':'错') : q.answer; }
     function escapeHtml(value){ return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-    function saveHistory(wrong){
-      if (!wrong.length) return;
+    function saveHistory(wrong, resolved = new Set()){
+      if (!wrong.length && !resolved.size) return true;
       try {
         const old = JSON.parse(archiveStore.getItem(historyKey)||'[]');
         const latest = wrong.map(({q,your})=>({
@@ -178,9 +199,10 @@
           answer:answerText(q), time:new Date().toLocaleString('zh-CN')
         }));
         const ids = new Set(latest.map(x=>x.id));
-        archiveStore.setItem(historyKey,JSON.stringify([...latest,...old.filter(x=>!ids.has(x.id))]));
+        archiveStore.setItem(historyKey,JSON.stringify([...latest,...old.filter(x=>!ids.has(x.id) && !resolved.has(x.id))]));
         renderHistory();
-      } catch { showToast('错题保存失败，请检查浏览器存储空间。'); }
+        return true;
+      } catch { showToast('错题保存失败，请检查浏览器存储空间。'); return false; }
     }
     function parseOptions(text){ return text.split(/\n+/).map(s=>s.trim()).filter(Boolean).map(line=>{ const p=line.indexOf('|'); return p>0?[line.slice(0,p).trim().toUpperCase(),line.slice(p+1).trim()]:null; }).filter(Boolean); }
     function saveNewQuestion(e){ e.preventDefault(); const type=$('#newType').value; let ans=$('#newAnswer').value.trim().toUpperCase(); if(type==='judge') ans=ans==='对'||ans==='A'?'A':'B'; let options=parseOptions($('#newOptions').value); if(type==='judge') options=[['A','对'],['B','错']]; const q={id:'custom-'+Date.now(),chapter:$('#newChapter').value.trim()||'自建章节',type,stem:$('#newStem').value.trim(),options,answer:ans,explanation:$('#newExplanation').value.trim()}; if((type!=='judge'&&q.options.length<2)||!q.stem||!q.answer||!q.explanation){showToast('请把题干、选项、答案和解析填写完整。');return;} customQuestions.push(q); localStorage.setItem(storageKey,JSON.stringify(customQuestions)); renderChapters(); $('#chapterSelect').value=q.chapter; renderQuestions(); e.target.reset(); $('#newChapter').value=q.chapter; showToast('已保存到本机题库。'); }
@@ -198,7 +220,7 @@
     </header>
     <div class="pickerBody"><div id="units"></div><div id="sets"></div></div>
   </dialog>
-  <script src="archive.js?v=3"></script>
+  <script src="archive.js?v=retry1"></script>
 
 </body>
 </html>
