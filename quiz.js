@@ -68,6 +68,7 @@ const retryGroup = '@retry-v1';
 let mode = '#practice';
 function progressGroup(view) {
   if (view==='#retry') return retryGroup;
+  if (view==='#saved-practice') return '@saved-practice-v1';
   if (view==='#mock') return mockGroup;
   return $('#chapterSelect').value;
 }
@@ -138,10 +139,17 @@ function resumePractice() {
 }
 function renderQuestions(view='#practice', fresh=false) {
   const retry=view==='#retry', mock=view==='#mock';
+  const favorites=view==='#saved-practice';
   const draft = fresh ? null : readProgress('group:'+progressGroup(view));
   const saved = new Map(Array.isArray(draft?.rows) ? draft.rows : []);
   let restored=false;
-  if (retry) {
+  if (favorites) {
+    activeQuestions=savedQuestions();
+    if (!activeQuestions.length) { location.hash='#saved'; return; }
+    if (draft?.submitted && (saved.size!==activeQuestions.length ||
+        activeQuestions.some(q=>!saved.has(q.id)))) saved.clear();
+    restored=saved.size===activeQuestions.length && activeQuestions.every(q=>saved.has(q.id));
+  } else if (retry) {
     activeQuestions=retryQuestions();
     if (!activeQuestions.length) {
       location.hash='#wrong';
@@ -157,13 +165,16 @@ function renderQuestions(view='#practice', fresh=false) {
     restored=loadChapter(saved);
   }
   mode=view;
-  $('#retryInfo').hidden=!retry;
+  $('#retryInfo').hidden=!(retry || favorites);
+  $('#retryInfo strong').textContent=favorites?'收藏练习':'错题练习';
+  $('#retryInfo a').href=favorites?'#saved':'#wrong';
+  $('#retryInfo a').textContent=favorites?'返回我的收藏':'返回错题复盘';
   $('#retryNext').hidden=true;
   $('#practice').classList.remove('retry-complete');
   $('#resetBtn').hidden=false;
   $('#mockInfo').hidden=!mock;
-  $('#chapterDirectory').hidden=mock || retry;
-  $('#shuffleBtn').hidden=mock || retry;
+  $('#chapterDirectory').hidden=mock || retry || favorites;
+  $('#shuffleBtn').hidden=mock || retry || favorites;
   $('#resetBtn').title=mock?'重做本卷':'重新作答';
   $('#resetBtn').setAttribute('aria-label',$('#resetBtn').title);
   $('.actions a').hash=view;
@@ -296,6 +307,10 @@ function markResults(restoring = false) {
   $('#resultWrong').innerHTML=wrong.map(({q,your,i})=>`<button data-index="${i}">Q${pad(i+1)} · ${your?'答错':'未答'} · 答案 ${escapeHtml(answerText(q))}</button>`).join('');
   $('#resultPanel').hidden=false;
   if (mode==='#mock') placeNewPaper(true);
+  if (mode==='#saved-practice') {
+    $('#retryNext').textContent='再练一次';
+    $('#retryNext').hidden=false;
+  }
   lastSubmitted=true;
   if (restoring === true) return;
   if (mode==='#retry') {
@@ -314,7 +329,7 @@ function markResults(restoring = false) {
     $('#retryNext').hidden=false;
   } else {
     saveProgress();
-    saveHistory(wrong.filter(x=>x.your));
+    if (mode!=='#saved-practice') saveHistory(wrong.filter(x=>x.your));
   }
   $('#resultPanel').scrollIntoView();
 }
@@ -346,8 +361,13 @@ function renderHistory() {
     `你的答案：${x.your}　正确答案：${x.answer}　${x.time}`)).join('')||'<div class="empty">暂无历史错题</div>';
 }
 
+function savedQuestions() {
+  return allQuestions().filter(q=>bookmarks.has(q.id));
+}
+
 function renderSaved() {
-  const saved=allQuestions().filter(q=>bookmarks.has(q.id));
+  const saved=savedQuestions();
+  $('#savedPracticeStart').hidden=!saved.length;
   $('#savedCount').textContent=saved.length+' 题';
   $('#savedList').innerHTML=saved.map(q=>`<div>${review(q,q.stem,chapterOf(q))}${bookmark(q)}</div>`).join('')||'<div class="empty">暂无收藏题目</div>';
   $('#savedList').querySelectorAll('.bookmark').forEach((b,i)=>b.onclick=()=>toggleSaved(saved[i]));
@@ -365,10 +385,11 @@ function toggleSaved(q) {
 function route() {
   const hash=location.hash;
   const view=['#wrong','#saved','#import'].includes(hash)?hash:'#practice';
-  const target=['#mock','#retry'].includes(hash)?hash:view;
-  if (view==='#practice' && (target!==mode || target==='#retry')) renderQuestions(target);
+  const target=['#mock','#retry','#saved-practice'].includes(hash)?hash:view;
+  if (view==='#practice' && (target!==mode || target==='#retry' || target==='#saved-practice')) renderQuestions(target);
   document.querySelectorAll('.view').forEach(el=>el.hidden=el!==$(view));
-  document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.hash===(target==='#retry'?'#wrong':target)?'page':'false'));
+  const activeNav=target==='#retry'?'#wrong':target==='#saved-practice'?'#saved':target;
+  document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.hash===activeNav?'page':'false'));
   if(view==='#saved') renderSaved();
   if(view==='#practice' && hash!=='#top' && resumeIndex>=0) resumePractice();
   else if(!hash || hash==='#top') window.scrollTo(0,0);
@@ -484,6 +505,11 @@ $('#newPaper').onclick=()=>{
   $('#practice').scrollIntoView();
 };
 $('#retryNext').onclick=()=>{
+  if (mode==='#saved-practice') {
+    renderQuestions(mode,true);
+    $('#practice').scrollIntoView();
+    return;
+  }
   if (!retryQuestions().length) {
     location.hash='#wrong';
     return;

@@ -191,6 +191,6 @@ async function startArchive(){
  });
  
  const load=src=>{const s=document.createElement('script');s.src=src;document.body.append(s);return s};
- load('quiz.js?v=retry1').onload=()=>{load('wave.js?v=archive3');if(pair)sync()};
+ load('quiz.js?v=saved1').onload=()=>{load('wave.js?v=archive3');if(pair)sync()};
 }
 startArchive();

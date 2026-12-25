@@ -112,7 +112,10 @@
         </div>
       </section>
       <section class="view" id="saved" hidden>
-        <div class="section-head"><h2><svg class="icon" aria-hidden="true"><use href="#i-Bookmark"/></svg> 我的收藏</h2><span id="savedCount"></span></div>
+        <div class="section-head">
+          <h2>我的收藏 <small id="savedCount"></small></h2>
+          <a class="button primary" id="savedPracticeStart" href="#saved-practice" hidden><svg class="icon" aria-hidden="true"><use href="#i-ListTree"/></svg>练习收藏</a>
+        </div>
         <details class="device-store">
           <summary>设备存档 · <span id="archiveState" role="status">本机保存</span></summary>
           <div>
@@ -220,7 +223,7 @@
     </header>
     <div class="pickerBody"><div id="units"></div><div id="sets"></div></div>
   </dialog>
-  <script src="archive.js?v=retry1"></script>
+  <script src="archive.js?v=saved1"></script>
 
 </body>
 </html>
